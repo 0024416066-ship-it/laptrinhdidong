@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'Admin' && root.child('users').child(auth.uid).child('status').val() == 'Active'",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && newData.exists() && ((auth.uid == $uid && ((!data.exists() && newData.child('role').val() == 'User' && newData.child('status').val() == 'Active' && newData.child('email').val() == auth.token.email) || (data.child('status').val() == 'Active' && newData.child('role').val() == data.child('role').val() && newData.child('status').val() == data.child('status').val()))) || (auth.uid != $uid && data.exists() && auth != null && root.child('users').child(auth.uid).child('role').val() == 'Admin' && root.child('users').child(auth.uid).child('status').val() == 'Active'))",
+        ".validate": "newData.hasChildren(['fullName','phone','email','role','status','createdAt'])",
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{9,12}$/)"
+        },
+        "email": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() == data.val())"
+        },
+        "createdAt": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() == data.val())"
+        },
+        "role": {
+          ".validate": "newData.val() == 'User' || newData.val() == 'Admin'"
+        },
+        "status": {
+          ".validate": "newData.val() == 'Active' || newData.val() == 'Blocked'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
